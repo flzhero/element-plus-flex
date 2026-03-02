@@ -160,7 +160,11 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script
+  lang="ts"
+  setup
+  generic="M extends InputModelModifiers = InputModelModifiers"
+>
 import {
   computed,
   nextTick,
@@ -202,10 +206,10 @@ import {
   UPDATE_MODEL_EVENT,
 } from '@element-plus/constants'
 import { calcTextareaHeight, looseToNumber } from './utils'
-import { inputEmits, inputPropsDefaults } from './input'
+import { inputPropsDefaults } from './input'
 
 import type { StyleValue } from 'vue'
-import type { InputProps } from './input'
+import type { InputEmits, InputModelModifiers, InputProps } from './input'
 
 type TargetElement = HTMLInputElement | HTMLTextAreaElement
 
@@ -214,8 +218,11 @@ defineOptions({
   name: COMPONENT_NAME,
   inheritAttrs: false,
 })
-const props = withDefaults(defineProps<InputProps>(), inputPropsDefaults)
-const emit = defineEmits(inputEmits)
+const props = withDefaults(defineProps<InputProps<M>>(), {
+  ...inputPropsDefaults,
+  modelModifiers: () => ({}) as M,
+})
+const emit = defineEmits<InputEmits<M>>()
 
 const rawAttrs = useRawAttrs()
 const attrs = useAttrs()
@@ -408,7 +415,7 @@ const formatValue = (value: string) => {
     value = value.trim()
   }
   if (number) {
-    value = `${looseToNumber(value)}`
+    value = looseToNumber(value)
   }
   if (props.formatter && props.parser) {
     value = props.parser(value)

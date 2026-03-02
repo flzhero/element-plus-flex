@@ -3,6 +3,7 @@ import {
   buildProps,
   definePropType,
   iconPropType,
+  isNumber,
   isString,
   mutable,
 } from '@element-plus/utils'
@@ -20,6 +21,9 @@ export type InputModelModifiers = {
   trim?: true
 }
 export type InputAutoSize = { minRows?: number; maxRows?: number } | boolean
+export type InputEmitValue<
+  M extends InputModelModifiers = InputModelModifiers,
+> = M extends { number: true } ? string | number : string
 // Some commonly used values for input type
 export type InputType =
   | 'text'
@@ -32,7 +36,9 @@ export type InputType =
   | 'url'
   | (string & NonNullable<unknown>)
 
-export interface InputProps {
+export interface InputProps<
+  M extends InputModelModifiers = InputModelModifiers,
+> {
   /**
    * @description native input id
    */
@@ -52,7 +58,7 @@ export interface InputProps {
   /**
    * @description v-model modifiers, reference [Vue modifiers](https://vuejs.org/guide/essentials/forms.html#modifiers)
    */
-  modelModifiers?: InputModelModifiers
+  modelModifiers?: M
   /**
    * @description same as `maxlength` in native input
    */
@@ -366,11 +372,14 @@ export const inputProps = buildProps({
  */
 export type InputPropsPublic = ExtractPublicPropTypes<typeof inputProps>
 
+const isInputValue = (value: unknown): value is string | number =>
+  isString(value) || isNumber(value)
+
 export const inputEmits = {
-  [UPDATE_MODEL_EVENT]: (value: string) => isString(value),
-  input: (value: string) => isString(value),
+  [UPDATE_MODEL_EVENT]: (value: string) => isInputValue(value),
+  input: (value: string) => isInputValue(value),
   change: (value: string, evt?: Event) =>
-    isString(value) && (evt instanceof Event || evt === undefined),
+    isInputValue(value) && (evt instanceof Event || evt === undefined),
   focus: (evt: FocusEvent) => evt instanceof FocusEvent,
   blur: (evt: FocusEvent) => evt instanceof FocusEvent,
   clear: () => true,
@@ -383,7 +392,26 @@ export const inputEmits = {
   compositionupdate: (evt: CompositionEvent) => evt instanceof CompositionEvent,
   compositionend: (evt: CompositionEvent) => evt instanceof CompositionEvent,
 }
-export type InputEmits = typeof inputEmits
+type RuntimeInputEmits = typeof inputEmits
+type InputDerivedEmitKeys =
+  | 'focus'
+  | 'blur'
+  | 'clear'
+  | 'mouseleave'
+  | 'mouseenter'
+  | 'keydown'
+  | 'compositionstart'
+  | 'compositionupdate'
+  | 'compositionend'
+type InputRuntimeEmitTuples = {
+  [K in InputDerivedEmitKeys]: Parameters<RuntimeInputEmits[K]>
+}
+export type InputEmits<M extends InputModelModifiers = InputModelModifiers> =
+  InputRuntimeEmitTuples & {
+    'update:modelValue': [value: InputEmitValue<M>]
+    input: [value: InputEmitValue<M>]
+    change: [value: InputEmitValue<M>, evt?: Event]
+  }
 
 /**
  * @description default values for InputProps, used in components that extend InputProps like Autocomplete
