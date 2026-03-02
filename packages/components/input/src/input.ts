@@ -393,22 +393,15 @@ export const inputEmits = {
   compositionend: (evt: CompositionEvent) => evt instanceof CompositionEvent,
 }
 type RuntimeInputEmits = typeof inputEmits
-type InputDerivedEmitKeys =
-  | 'focus'
-  | 'blur'
-  | 'clear'
-  | 'mouseleave'
-  | 'mouseenter'
-  | 'keydown'
-  | 'compositionstart'
-  | 'compositionupdate'
-  | 'compositionend'
-type InputRuntimeEmitTuples = {
-  [K in InputDerivedEmitKeys]: Parameters<RuntimeInputEmits[K]>
+type OverrideKeys = typeof UPDATE_MODEL_EVENT | 'input' | 'change'
+type RuntimeEmitTuples = {
+  [K in Exclude<keyof RuntimeInputEmits, OverrideKeys>]: Parameters<
+    RuntimeInputEmits[K]
+  >
 }
 export type InputEmits<M extends InputModelModifiers = InputModelModifiers> =
-  InputRuntimeEmitTuples & {
-    'update:modelValue': [value: InputEmitValue<M>]
+  RuntimeEmitTuples & {
+    [UPDATE_MODEL_EVENT]: [value: InputEmitValue<M>]
     input: [value: InputEmitValue<M>]
     change: [value: InputEmitValue<M>, evt?: Event]
   }
