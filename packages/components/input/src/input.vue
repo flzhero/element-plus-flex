@@ -163,7 +163,7 @@
 <script
   lang="ts"
   setup
-  generic="M extends InputModelModifiers = InputModelModifiers"
+  generic="T extends InputModelModifiers = InputModelModifiers"
 >
 import {
   computed,
@@ -218,11 +218,11 @@ defineOptions({
   name: COMPONENT_NAME,
   inheritAttrs: false,
 })
-const props = withDefaults(defineProps<InputProps<M>>(), {
+const props = withDefaults(defineProps<InputProps<T>>(), {
   ...inputPropsDefaults,
-  modelModifiers: () => ({}) as M,
+  modelModifiers: () => ({}) as T,
 })
-const emit = defineEmits<InputEmits<M>>()
+const emit = defineEmits<InputEmits<T>>()
 
 const rawAttrs = useRawAttrs()
 const attrs = useAttrs()

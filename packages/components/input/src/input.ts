@@ -22,8 +22,8 @@ export type InputModelModifiers = {
 }
 export type InputAutoSize = { minRows?: number; maxRows?: number } | boolean
 export type InputEmitValue<
-  M extends InputModelModifiers = InputModelModifiers,
-> = M extends { number: true } ? string | number : string
+  T extends InputModelModifiers = InputModelModifiers,
+> = T extends { number: true } ? string | number : string
 // Some commonly used values for input type
 export type InputType =
   | 'text'
@@ -37,7 +37,7 @@ export type InputType =
   | (string & NonNullable<unknown>)
 
 export interface InputProps<
-  M extends InputModelModifiers = InputModelModifiers,
+  T extends InputModelModifiers = InputModelModifiers,
 > {
   /**
    * @description native input id
@@ -58,7 +58,7 @@ export interface InputProps<
   /**
    * @description v-model modifiers, reference [Vue modifiers](https://vuejs.org/guide/essentials/forms.html#modifiers)
    */
-  modelModifiers?: M
+  modelModifiers?: T
   /**
    * @description same as `maxlength` in native input
    */
@@ -399,11 +399,11 @@ type RuntimeEmitTuples = {
     RuntimeInputEmits[K]
   >
 }
-export type InputEmits<M extends InputModelModifiers = InputModelModifiers> =
+export type InputEmits<T extends InputModelModifiers = InputModelModifiers> =
   RuntimeEmitTuples & {
-    [UPDATE_MODEL_EVENT]: [value: InputEmitValue<M>]
-    input: [value: InputEmitValue<M>]
-    change: [value: InputEmitValue<M>, evt?: Event]
+    [UPDATE_MODEL_EVENT]: [value: InputEmitValue<T>]
+    input: [value: InputEmitValue<T>]
+    change: [value: InputEmitValue<T>, evt?: Event]
   }
 
 /**
