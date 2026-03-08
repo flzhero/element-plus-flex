@@ -4,6 +4,12 @@ packages:
   - play
   - internal/*
 
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  puppeteer: true
+  vue-demi: true
+
 catalog:
   '@ctrl/tinycolor': ^3.4.1
   '@element-plus/icons-vue': ^2.3.2
@@ -20,13 +26,8 @@ catalog:
   vue: ^3.5.22
   # vitest: ^2.0.5
 
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - es5-ext
-  - esbuild
-  - fsevents
-  - puppeteer
-  - vue-demi
+
+nodeLinker: hoisted
 
 overrides:
   jwa: ^1.4.2 # 20697
@@ -40,8 +41,6 @@ peerDependencyRules:
     - vite
     - react
     - react-dom
-
-shamefullyHoist: true
 
 shellEmulator: true
 
